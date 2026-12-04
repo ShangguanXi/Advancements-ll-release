@@ -2,6 +2,8 @@ pack.name=进度
 pack.description=Java 版进度
 key.Advancements.open_advancements=进度
 advancements.pause.open=进度
+advancements.page.previous=上一页
+advancements.page.next=下一页
 
 ## ---- 以下由 tools/gen_advancements.py 生成,勿手改 ----
 advancements.adventure.adventuring_time.description=发现所有的生物群系

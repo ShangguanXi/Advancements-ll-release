@@ -1,0 +1,13 @@
+{
+  "display": {
+    "icon": { "id": "minecraft:book" },
+    "title": { "text": "扩展分页" },
+    "description": { "text": "独立根进度会在窗口四边的分页栏中显示" },
+    "background": "textures/ui/advancements/backgrounds/stone_tiled",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "join_world": { "trigger": "minecraft:location" }
+  }
+}

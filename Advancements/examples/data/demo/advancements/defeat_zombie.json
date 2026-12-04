@@ -1,0 +1,27 @@
+{
+  "parent": "demo:start",
+  "display": {
+    "icon": { "id": "minecraft:iron_sword" },
+    "title": { "text": "迎战僵尸" },
+    "description": { "text": "击败一只非幼年的僵尸" },
+    "frame": "goal"
+  },
+  "criteria": {
+    "kill_zombie": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "minecraft:entity_type": "minecraft:zombie",
+              "minecraft:flags": { "is_baby": false }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": { "experience": 10 }
+}

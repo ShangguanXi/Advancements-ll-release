@@ -2,6 +2,8 @@ pack.name=Advancements
 pack.description=Java Edition advancements
 key.Advancements.open_advancements=Advancements
 advancements.pause.open=Advancements
+advancements.page.previous=Previous page
+advancements.page.next=Next page
 
 ## ---- 以下由 tools/gen_advancements.py 生成,勿手改 ----
 advancements.adventure.adventuring_time.description=Discover every biome

@@ -1,0 +1,18 @@
+{
+  "parent": "demo:start",
+  "display": {
+    "icon": { "id": "minecraft:diamond" },
+    "title": { "text": "第一颗钻石" },
+    "description": { "text": "获得一颗钻石" },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{ "items": "minecraft:diamond", "count": { "min": 1 } }]
+      }
+    }
+  },
+  "rewards": { "experience": 10 }
+}

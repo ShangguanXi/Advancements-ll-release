@@ -1,0 +1,24 @@
+{
+  "parent": "demo:first_diamond",
+  "display": {
+    "icon": { "id": "minecraft:obsidian" },
+    "title": { "text": "下界之旅" },
+    "description": { "text": "来到下界" },
+    "frame": "task"
+  },
+  "criteria": {
+    "in_nether": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": { "minecraft:location": { "dimension": "minecraft:nether" } }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": { "experience": 10 }
+}

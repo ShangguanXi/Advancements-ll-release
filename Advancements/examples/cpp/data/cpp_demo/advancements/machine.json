@@ -1,0 +1,17 @@
+{
+    "display": {
+        "icon": { "id": "minecraft:crafting_table" },
+        "title": { "text": "精工制造" },
+        "description": { "text": "使用机器完成一次品质不低于 3 的制造" },
+        "background": "minecraft:textures/block/stone.png",
+        "frame": "task",
+        "announce_to_chat": false
+    },
+    "criteria": {
+        "quality_product": {
+            "trigger": "cpp_demo:machine_finished",
+            "conditions": { "min_quality": 3 }
+        }
+    },
+    "rewards": { "experience": 5 }
+}

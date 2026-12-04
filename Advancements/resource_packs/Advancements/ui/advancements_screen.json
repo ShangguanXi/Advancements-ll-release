@@ -3,7 +3,7 @@
 
     // 绑定约定:
     //   随分页变的数据不写条件,切分页时 C++ 换掉数据并返回 ViewRequest::Refresh 让它们重新求值;
-    //   永远不变的(标题、分页图标、标题条高)用 "once";随画布滚动变的偏移用 "always",C++ 只在值变了时才写;
+    //   分页标题、贴图和图标随切换刷新;随画布滚动变的偏移用 "always",C++ 只在值变了时才写;
     //   被 #texture 覆盖的图片必须写默认 texture,否则不显示;
     //   拉伸的 1 像素图要写 "keep_ratio": false,默认保持纵横比,3x33 的竖线只画成 3x3 的方块(2026-10-15 实测);
     //   #size_binding_x/y 的值是父控件尺寸的倍数,不是像素(实测:视口里的画布绑 113,高变成 113x113=12769),
@@ -17,7 +17,30 @@
     "screen_content": {
         "type": "panel",
         "controls": [
-            { "window@advancements.window": {} }
+            { "layout@advancements.layout": {} }
+        ]
+    },
+
+    // 把四边分页和底部导航一起居中,最低 225 高的界面也能容纳 224 高的整体。
+    "layout": {
+        "type": "panel",
+        "size": [ 308, 1 ],
+        "anchor_from": "center",
+        "anchor_to": "center",
+        "controls": [
+            {
+                "content": {
+                    "type": "panel",
+                    "size": [ 308, 1 ],
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "bindings": [
+                        { "binding_name": "#adv_layout_width", "binding_name_override": "#size_binding_x" },
+                        { "binding_name": "#adv_layout_height", "binding_name_override": "#size_binding_y" }
+                    ],
+                    "controls": [ { "window@advancements.window": {} } ]
+                }
+            }
         ]
     },
 
@@ -26,8 +49,9 @@
     "window": {
         "type": "panel",
         "size": [ 252, 140 ],
-        "anchor_from": "center",
-        "anchor_to": "center",
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "offset": [ 28, 28 ],
         "controls": [
             { "viewport@advancements.viewport": {} },
             {
@@ -42,27 +66,77 @@
             },
             {
                 "title": {
-                    "type": "label",
+                    "type": "panel",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
-                    "offset": [ 8, 6 ],
+                    "offset": [ 8, 2 ],
+                    "size": [ 1, 14 ],
                     "layer": 11,
-                    "color": [ 0.25, 0.25, 0.25 ],
-                    "text": "#adv_title",
-                    "bindings": [
-                        { "binding_name": "#adv_title", "binding_condition": "once" },
-                        // 每帧求值一次:C++ 借它读排版信息、处理拖动
-                        { "binding_name": "#adv_heartbeat", "binding_condition": "always" }
+                    "controls": [
+                        {
+                            "clip": {
+                                "type": "panel",
+                                "anchor_from": "top_left",
+                                "anchor_to": "top_left",
+                                "size": [ 1, 14 ],
+                                "clips_children": true,
+                                "bindings": [
+                                    { "binding_name": "#adv_title_width", "binding_name_override": "#size_binding_x" },
+                                    { "binding_name": "#adv_title_height", "binding_name_override": "#size_binding_y" }
+                                ],
+                                "controls": [
+                                    {
+                                        "text": {
+                                            "type": "label",
+                                            "anchor_from": "top_left",
+                                            "anchor_to": "top_left",
+                                            "offset": [ 0, 4 ],
+                                            "color": [ 0.25, 0.25, 0.25 ],
+                                            "text": "#adv_title",
+                                            "bindings": [
+                                                { "binding_name": "#adv_title" },
+                                                { "binding_name": "#adv_heartbeat", "binding_condition": "always" }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
                     ]
                 }
             },
-            { "tabs@advancements.tabs": {} },
-            // 分页点击:五个透明按钮叠在分页上,各自一个按钮名
-            { "tab_button_0@advancements.tab_button": { "offset": [ 0, -28 ], "$pressed_button_name": "button.advancements_tab_0" } },
-            { "tab_button_1@advancements.tab_button": { "offset": [ 32, -28 ], "$pressed_button_name": "button.advancements_tab_1" } },
-            { "tab_button_2@advancements.tab_button": { "offset": [ 64, -28 ], "$pressed_button_name": "button.advancements_tab_2" } },
-            { "tab_button_3@advancements.tab_button": { "offset": [ 96, -28 ], "$pressed_button_name": "button.advancements_tab_3" } },
-            { "tab_button_4@advancements.tab_button": { "offset": [ 128, -28 ], "$pressed_button_name": "button.advancements_tab_4" } },
+            { "page_navigation@advancements.page_navigation": {} },
+            // JE 四边栏:上 8、下 8、左 5、右 5。
+            { "tabs_above@advancements.tabs": {"$tab_collection":"adv_tabs_above","$tab_offset":[0,-28],"$tab_grid_size":[256,32],"$tab_grid_dimensions":[8,1],"$tab_cell_size":[32,32],"$tab_bg_size":[28,32],"$tab_icon_offset":[6,9]} },
+            { "tabs_below@advancements.tabs": {"$tab_collection":"adv_tabs_below","$tab_offset":[0,136],"$tab_grid_size":[256,32],"$tab_grid_dimensions":[8,1],"$tab_cell_size":[32,32],"$tab_bg_size":[28,32],"$tab_icon_offset":[6,6]} },
+            { "tabs_left@advancements.tabs": {"$tab_collection":"adv_tabs_left","$tab_offset":[-28,0],"$tab_grid_size":[32,140],"$tab_grid_dimensions":[1,5],"$tab_cell_size":[32,28],"$tab_bg_size":[32,28],"$tab_icon_offset":[10,5]} },
+            { "tabs_right@advancements.tabs": {"$tab_collection":"adv_tabs_right","$tab_offset":[248,0],"$tab_grid_size":[32,140],"$tab_grid_dimensions":[1,5],"$tab_cell_size":[32,28],"$tab_bg_size":[32,28],"$tab_icon_offset":[6,5]} },
+            { "tab_button_0@advancements.tab_button": {"offset":[0,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_0","$tab_visible_binding":"#adv_tab_visible_0","$tab_title_binding":"#adv_tab_title_0"} },
+            { "tab_button_1@advancements.tab_button": {"offset":[32,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_1","$tab_visible_binding":"#adv_tab_visible_1","$tab_title_binding":"#adv_tab_title_1"} },
+            { "tab_button_2@advancements.tab_button": {"offset":[64,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_2","$tab_visible_binding":"#adv_tab_visible_2","$tab_title_binding":"#adv_tab_title_2"} },
+            { "tab_button_3@advancements.tab_button": {"offset":[96,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_3","$tab_visible_binding":"#adv_tab_visible_3","$tab_title_binding":"#adv_tab_title_3"} },
+            { "tab_button_4@advancements.tab_button": {"offset":[128,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_4","$tab_visible_binding":"#adv_tab_visible_4","$tab_title_binding":"#adv_tab_title_4"} },
+            { "tab_button_5@advancements.tab_button": {"offset":[160,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_5","$tab_visible_binding":"#adv_tab_visible_5","$tab_title_binding":"#adv_tab_title_5"} },
+            { "tab_button_6@advancements.tab_button": {"offset":[192,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_6","$tab_visible_binding":"#adv_tab_visible_6","$tab_title_binding":"#adv_tab_title_6"} },
+            { "tab_button_7@advancements.tab_button": {"offset":[224,-28],"size":[28,32],"$pressed_button_name":"button.advancements_tab_7","$tab_visible_binding":"#adv_tab_visible_7","$tab_title_binding":"#adv_tab_title_7"} },
+            { "tab_button_8@advancements.tab_button": {"offset":[0,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_8","$tab_visible_binding":"#adv_tab_visible_8","$tab_title_binding":"#adv_tab_title_8"} },
+            { "tab_button_9@advancements.tab_button": {"offset":[32,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_9","$tab_visible_binding":"#adv_tab_visible_9","$tab_title_binding":"#adv_tab_title_9"} },
+            { "tab_button_10@advancements.tab_button": {"offset":[64,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_10","$tab_visible_binding":"#adv_tab_visible_10","$tab_title_binding":"#adv_tab_title_10"} },
+            { "tab_button_11@advancements.tab_button": {"offset":[96,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_11","$tab_visible_binding":"#adv_tab_visible_11","$tab_title_binding":"#adv_tab_title_11"} },
+            { "tab_button_12@advancements.tab_button": {"offset":[128,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_12","$tab_visible_binding":"#adv_tab_visible_12","$tab_title_binding":"#adv_tab_title_12"} },
+            { "tab_button_13@advancements.tab_button": {"offset":[160,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_13","$tab_visible_binding":"#adv_tab_visible_13","$tab_title_binding":"#adv_tab_title_13"} },
+            { "tab_button_14@advancements.tab_button": {"offset":[192,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_14","$tab_visible_binding":"#adv_tab_visible_14","$tab_title_binding":"#adv_tab_title_14"} },
+            { "tab_button_15@advancements.tab_button": {"offset":[224,136],"size":[28,32],"$pressed_button_name":"button.advancements_tab_15","$tab_visible_binding":"#adv_tab_visible_15","$tab_title_binding":"#adv_tab_title_15"} },
+            { "tab_button_16@advancements.tab_button": {"offset":[-28,0],"size":[32,28],"$pressed_button_name":"button.advancements_tab_16","$tab_visible_binding":"#adv_tab_visible_16","$tab_title_binding":"#adv_tab_title_16"} },
+            { "tab_button_17@advancements.tab_button": {"offset":[-28,28],"size":[32,28],"$pressed_button_name":"button.advancements_tab_17","$tab_visible_binding":"#adv_tab_visible_17","$tab_title_binding":"#adv_tab_title_17"} },
+            { "tab_button_18@advancements.tab_button": {"offset":[-28,56],"size":[32,28],"$pressed_button_name":"button.advancements_tab_18","$tab_visible_binding":"#adv_tab_visible_18","$tab_title_binding":"#adv_tab_title_18"} },
+            { "tab_button_19@advancements.tab_button": {"offset":[-28,84],"size":[32,28],"$pressed_button_name":"button.advancements_tab_19","$tab_visible_binding":"#adv_tab_visible_19","$tab_title_binding":"#adv_tab_title_19"} },
+            { "tab_button_20@advancements.tab_button": {"offset":[-28,112],"size":[32,28],"$pressed_button_name":"button.advancements_tab_20","$tab_visible_binding":"#adv_tab_visible_20","$tab_title_binding":"#adv_tab_title_20"} },
+            { "tab_button_21@advancements.tab_button": {"offset":[248,0],"size":[32,28],"$pressed_button_name":"button.advancements_tab_21","$tab_visible_binding":"#adv_tab_visible_21","$tab_title_binding":"#adv_tab_title_21"} },
+            { "tab_button_22@advancements.tab_button": {"offset":[248,28],"size":[32,28],"$pressed_button_name":"button.advancements_tab_22","$tab_visible_binding":"#adv_tab_visible_22","$tab_title_binding":"#adv_tab_title_22"} },
+            { "tab_button_23@advancements.tab_button": {"offset":[248,56],"size":[32,28],"$pressed_button_name":"button.advancements_tab_23","$tab_visible_binding":"#adv_tab_visible_23","$tab_title_binding":"#adv_tab_title_23"} },
+            { "tab_button_24@advancements.tab_button": {"offset":[248,84],"size":[32,28],"$pressed_button_name":"button.advancements_tab_24","$tab_visible_binding":"#adv_tab_visible_24","$tab_title_binding":"#adv_tab_title_24"} },
+            { "tab_button_25@advancements.tab_button": {"offset":[248,112],"size":[32,28],"$pressed_button_name":"button.advancements_tab_25","$tab_visible_binding":"#adv_tab_visible_25","$tab_title_binding":"#adv_tab_title_25"} },
             // 关闭按钮:JE 没有,加在标题栏右侧;用原版浅色关闭按钮的贴图。原版的 light_close_button
             // 带一个全局的 #close_button_visible 绑定,所以从基础的 close_button 改
             {
@@ -91,6 +165,15 @@
         "layer": 1,
         "clips_children": true,
         "controls": [
+            {
+                "canvas_backdrop": {
+                    "type": "image",
+                    "texture": "textures/ui/advancements/pixel_black",
+                    "size": [ "100%", "100%" ],
+                    "keep_ratio": false,
+                    "layer": 0
+                }
+            },
             // 拖动:左键在空白处按下映射成 button.advancements_drag,之后的指针事件由 C++ 算位移
             {
                 "drag_area": {
@@ -109,10 +192,10 @@
                     "type": "grid",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
-                    "size": [ 1, 1 ],
+                    "size": [ 2, 2 ],
                     "layer": 2,
                     "grid_item_template": "advancements.background_cell",
-                    "grid_dimensions": [ 1, 1 ],
+                    "grid_dimensions": [ 2, 2 ],
                     "collection_name": "adv_canvas"
                 }
             },
@@ -156,8 +239,8 @@
         ]
     },
 
-    // 背景:tools/gen_advancements.py 预先拼好的整张图(256x768,盖得住最大的画布),随滚动整体移动。
-    // 之前用 tiled 逐块平铺,非整数界面缩放下块与块之间会出 1 像素的缝
+    // 背景:复用 256x768 预拼贴图,2x2 覆盖视口;C++ 按纹理周期回绕滚动偏移。
+    // 大块重复代替 16px 小块,无需把贴图拉伸到整棵树的宽度。
     "background_cell": {
         "type": "panel",
         "size": [ 1, 1 ],
@@ -270,6 +353,9 @@
     "node_hover": {
         "type": "panel",
         "size": [ "100%", "100%" ],
+        // 累加 viewport(1)、nodes(5)、hit(3) 后从 17 层开始,高于 tab 图标(14)。
+        // 保持紧凑的深度范围;100 层会让物品图标消失,悬停图标只需到 26 层。
+        "layer": 8,
         "controls": [
             {
                 // 黑幕正好盖住视口(C++ 给偏移)。按钮会裁掉子控件,所以不受裁剪,
@@ -290,8 +376,8 @@
                 }
             },
             { "tooltip@advancements.tooltip": { "layer": 2 } },
-            { "frame_top@advancements.node_frame": { "layer": 8 } },
-            { "icon_top@advancements.node_icon": { "layer": 9 } }
+            { "frame_top@advancements.node_frame": { "layer": 8, "allow_clipping": false } },
+            { "icon_top@advancements.node_icon": { "layer": 9, "allow_clipping": false } }
         ]
     },
 
@@ -444,24 +530,24 @@
         ]
     },
 
-    // 分页:JE 上方分页 28x32、间距 4,所以格子 32x32;图标在 (+6,+9)
+    // 四个独立集合,由 C++ 映射到当前组的 26 个分页位置。
     "tabs": {
         "type": "grid",
         "anchor_from": "top_left",
         "anchor_to": "top_left",
-        "offset": [ 0, -28 ],
-        "size": [ 160, 32 ],
+        "offset": "$tab_offset",
+        "size": "$tab_grid_size",
         "layer": 12,
         "grid_item_template": "advancements.tab",
-        "grid_dimensions": [ 5, 1 ],
-        "collection_name": "adv_tabs"
+        "grid_dimensions": "$tab_grid_dimensions",
+        "collection_name": "$tab_collection"
     },
 
     "tab": {
         "type": "panel",
-        "size": [ 32, 32 ],
+        "size": "$tab_cell_size",
         "bindings": [
-            { "binding_type": "collection", "binding_collection_name": "adv_tabs", "binding_name": "#adv_tab_visible", "binding_name_override": "#visible" }
+            { "binding_type": "collection", "binding_collection_name": "$tab_collection", "binding_name": "#adv_tab_visible", "binding_name_override": "#visible" }
         ],
         "controls": [
             {
@@ -470,10 +556,10 @@
                     "texture": "textures/ui/advancements/tab_above_middle",
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
-                    "size": [ 28, 32 ],
+                    "size": "$tab_bg_size",
                     "layer": 1,
                     "bindings": [
-                        { "binding_type": "collection", "binding_collection_name": "adv_tabs", "binding_name": "#adv_tab_tex", "binding_name_override": "#texture" }
+                        { "binding_type": "collection", "binding_collection_name": "$tab_collection", "binding_name": "#adv_tab_tex", "binding_name_override": "#texture" }
                     ]
                 }
             },
@@ -481,12 +567,109 @@
                 "icon@common.item_renderer": {
                     "anchor_from": "top_left",
                     "anchor_to": "top_left",
-                    "offset": [ 6, 9 ],
+                    "offset": "$tab_icon_offset",
                     "size": [ 16, 16 ],
                     "layer": 2,
                     "bindings": [
-                        { "binding_type": "collection", "binding_collection_name": "adv_tabs", "binding_condition": "once", "binding_name": "#adv_tab_item", "binding_name_override": "#item_renderer_data" }
+                        { "binding_type": "collection", "binding_collection_name": "$tab_collection", "binding_name": "#adv_tab_item", "binding_name_override": "#item_renderer_data" }
                     ]
+                }
+            }
+        ]
+    },
+
+    // 导航位于整个面板下方,与底边分页留出 6px 间隔;仅多于一组时出现。
+    "page_navigation": {
+        "type": "panel",
+        "anchor_from": "bottom_middle",
+        "anchor_to": "top_middle",
+        "offset": [ 0, 34 ],
+        "size": [ 96, 22 ],
+        "layer": 14,
+        "bindings": [ { "binding_name": "#adv_has_tab_pages", "binding_name_override": "#visible" } ],
+        "controls": [
+            {
+                "previous@advancements.page_button": {
+                    "offset": [ 0, 0 ],
+                    "$page_arrow_texture": "textures/ui/advancements/page_arrow_left",
+                    "$page_arrow_uv": [ 1, 2 ],
+                    "$pressed_button_name": "button.advancements_previous_page",
+                    "$page_enabled_binding": "#adv_previous_page_enabled",
+                    "$tab_title_binding": "#adv_previous_page_title"
+                }
+            },
+            {
+                "number": {
+                    "type": "label",
+                    "anchor_from": "center",
+                    "anchor_to": "center",
+                    "size": [ "default", "default" ],
+                    "max_size": [ 44, 22 ],
+                    "text_alignment": "center",
+                    "color": [ 1, 1, 1 ],
+                    "shadow": true,
+                    "text": "#adv_tab_page_number",
+                    "bindings": [ { "binding_name": "#adv_tab_page_number" } ]
+                }
+            },
+            {
+                "next@advancements.page_button": {
+                    "offset": [ 74, 0 ],
+                    "$page_arrow_texture": "textures/ui/advancements/page_arrow_right",
+                    "$page_arrow_uv": [ 8, 2 ],
+                    "$pressed_button_name": "button.advancements_next_page",
+                    "$page_enabled_binding": "#adv_next_page_enabled",
+                    "$tab_title_binding": "#adv_next_page_title"
+                }
+            }
+        ]
+    },
+
+    "page_button@common.button": {
+        "anchor_from": "top_left",
+        "anchor_to": "top_left",
+        "size": [ 22, 22 ],
+        "locked_control": "locked",
+        "bindings": [ { "binding_name": "$page_enabled_binding", "binding_name_override": "#enabled" } ],
+        "controls": [
+            { "default@advancements.page_button_state": {} },
+            {
+                "hover": {
+                    "type": "panel",
+                    "size": [ "100%", "100%" ],
+                    "controls": [
+                        { "state@advancements.page_button_state": { "$page_arrow_color": [ 1, 0.9, 0.55 ] } },
+                        { "tooltip@advancements.tab_tooltip": {} }
+                    ]
+                }
+            },
+            { "pressed@advancements.page_button_state": { "$page_arrow_color": [ 0.8, 0.8, 0.8 ], "$page_arrow_offset": [ 7, 6 ] } },
+            { "locked@advancements.page_button_state": { "$page_arrow_alpha": 0.35 } }
+        ]
+    },
+
+    "page_button_state": {
+        // 只画 JE 旁观者箭头;按钮保留透明的点击区域。
+        "$page_arrow_color|default": [ 1, 1, 1 ],
+        "$page_arrow_alpha|default": 1,
+        "$page_arrow_offset|default": [ 7, 5 ],
+        "type": "panel",
+        "size": [ "100%", "100%" ],
+        "controls": [
+            {
+                "arrow": {
+                    "type": "image",
+                    "texture": "$page_arrow_texture",
+                    "anchor_from": "top_left",
+                    "anchor_to": "top_left",
+                    "offset": "$page_arrow_offset",
+                    "size": [ 7, 11 ],
+                    "uv": "$page_arrow_uv",
+                    "uv_size": [ 7, 11 ],
+                    "keep_ratio": false,
+                    "alpha": "$page_arrow_alpha",
+                    "color": "$page_arrow_color",
+                    "layer": 2
                 }
             }
         ]
@@ -497,10 +680,21 @@
         "anchor_to": "top_left",
         "size": [ 28, 32 ],
         "layer": 13,
+        "bindings": [
+            { "binding_name": "$tab_visible_binding", "binding_name_override": "#visible" }
+        ],
         "controls": [
             { "default": { "type": "panel", "size": [ "100%", "100%" ] } },
-            { "hover": { "type": "panel", "size": [ "100%", "100%" ] } },
-            { "pressed": { "type": "panel", "size": [ "100%", "100%" ] } }
+            { "hover@advancements.tab_tooltip": {} },
+            { "pressed@advancements.tab_tooltip": {} }
+        ]
+    },
+
+    // 与原版容器相同的鼠标跟随提示,由渲染器处理位置及屏幕边界。
+    "tab_tooltip@common.hover_text": {
+        "layer": 200,
+        "bindings": [
+            { "binding_name": "$tab_title_binding", "binding_name_override": "#hover_text" }
         ]
     }
 }

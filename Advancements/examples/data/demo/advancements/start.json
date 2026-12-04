@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:story/root",
+  "display": {
+    "icon": { "id": "minecraft:book" },
+    "title": { "text": "模组进度示例" },
+    "description": { "text": "开始探索数据驱动进度" },
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "join_world": { "trigger": "minecraft:location" }
+  }
+}
