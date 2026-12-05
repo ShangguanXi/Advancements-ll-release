@@ -8,7 +8,8 @@
     "description": "Java Edition advancements for Minecraft Bedrock, as a native LeviLamina mod",
     "tags": [
       "platform:levilamina",
-      "type:mod"
+      "type:mod",
+      "game-mechanics"
     ],
     "avatar_url": "https://raw.githubusercontent.com/ShangguanXi/Advancements-ll-release/HEAD/icon.jpg"
   },
